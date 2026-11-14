@@ -57,11 +57,11 @@ describe("TeleTrack", () => {
   });
 
   test("refuses a truncated file, another version or another format", () => {
-    expect(() => new TeleTrack(file(10, { cut: 4 }))).toThrow(/bytes/);
-    expect(() => new TeleTrack(file(10).slice(0, 20))).toThrow(/too short/);
-    expect(() => new TeleTrack(file(10, { version: 2 }))).toThrow(/version 2/);
+    expect(() => new TeleTrack(file(10, { cut: 4 }))).toThrow(/bájt/);
+    expect(() => new TeleTrack(file(10).slice(0, 20))).toThrow(/túl rövid/);
+    expect(() => new TeleTrack(file(10, { version: 2 }))).toThrow(/verziója 2/);
     const other = file(2);
     new Uint8Array(other).set(new TextEncoder().encode("RIFF"));
-    expect(() => new TeleTrack(other)).toThrow(/not a CHIMERA/);
+    expect(() => new TeleTrack(other)).toThrow(/nem CHIMERA/);
   });
 });

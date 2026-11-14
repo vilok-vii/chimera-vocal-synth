@@ -25,6 +25,7 @@ Korean and Mandarin need (`ɕ ʑ tɕ dʑ tʂ dʐ ɥ`, step 3) and aspiration as 
 | Latin | English | CMUdict (letter-to-sound until it loads) | `phonetics/english.rs`, `syllables.rs` |
 | Hangul | Korean | nothing: a block's letters are its sounds | `phonetics/korean.rs` |
 | Cyrillic | Russian | nothing: spelling rules, stress marked with an acute ([russian.md](russian.md)) | `phonetics/russian.rs` |
+| Latin, when chosen | Hungarian | nothing: spelling rules, stress on the first syllable | `phonetics/hungarian.rs` |
 
 The router (`read_lyrics` in `syllables.rs`) sends each word to the front end whose script it is
 in, so a line can mix them (`twinkle 빵야 star`). It also handles what every language shares:
@@ -55,6 +56,19 @@ how long they aspirate (`vot`, voice onset time):
 Between voiced sounds a lax stop is voiced (아기 [agi]). Not modelled yet: the lower pitch that
 follows a lax stop (Seoul speakers rely on it as much as on aspiration; it needs pitch contours,
 #32 step 4) and the stiff voice of tense stops. A Korean speaker's ear is still wanted.
+
+## Hungarian
+
+Latin script is English unless the caller says otherwise (`syllables::Latin`; the wasm API's
+`lang: "hu"`; `chimera syllables --hu`). This web app reads it as Hungarian (`LATIN` in
+`src/wasm/engine.ts`). The letters and digraphs (cs dz dzs gy ly ny sz ty zs) are the sounds; a
+doubled letter is a long consonant, an accented vowel a long one (an explicit length in speech).
+Stress is on the first syllable and vowels don't reduce. Inside a word: regressive voicing (v
+starts nothing, h devoices), t d n l + j merge into a long palatal, t d + s sz into a long
+affricate, n takes a following labial's or velar's place, a final h after a vowel is silent.
+Sung syllables split as Hungarian hyphenates (al-ma, temp-lom), a compound's seam aside
+(Ma-gya-ror-szág). `a` is [ɒ], short `e` [ɛ], a single `r` a tap. A native speaker's ear is
+still wanted; the scramble test has no Hungarian material yet.
 
 ## The one format
 
@@ -135,7 +149,6 @@ in for a native listener; the test says where to look and whether a change moved
 
 ## Not yet
 
-- **Latin-script languages.** Routing by script can't tell Turkish or German from English, so
-  Latin text is English. The second Latin-script front end brings an explicit language choice,
-  with English the default (#40).
+- **More Latin-script languages.** Routing by script can't tell Turkish or German from English;
+  Hungarian came with an explicit choice (`Latin`, English the default), and the next one joins it.
 - **Tone and pitch accent** need pitch contours (#32 step 4).

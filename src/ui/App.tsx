@@ -47,31 +47,31 @@ function TopBar() {
     <header className="topbar">
       <div className="brand">
         <span className="wordmark">Chimera</span>
-        <span className="tagline">A voice grown from a simulated airway</span>
+        <span className="tagline">Szimulált légútból nőtt hang</span>
       </div>
       <Segmented<Mode>
-        label="Mode"
+        label="Mód"
         value={mode}
         onChange={setMode}
         options={[
-          { value: "play", label: "Play" },
-          { value: "speak", label: "Speak" },
-          { value: "sing", label: "Sing" },
-          { value: "bestiary", label: "Bestiary" },
+          { value: "play", label: "Játék" },
+          { value: "speak", label: "Beszéd" },
+          { value: "sing", label: "Ének" },
+          { value: "bestiary", label: "Bestiárium" },
           { value: "beatbox", label: "Beatbox" },
         ]}
       />
       <div className="topbar-right">
         <label className="volume">
-          <span>Volume</span>
+          <span>Hangerő</span>
           <input type="range" min={0} max={1} step={0.01} value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ "--pos": `${volume * 100}%` } as React.CSSProperties} />
         </label>
         {started && (
-          <span className="load" title="Share of the audio thread's time budget used by the simulation">
-            Engine load {Math.round(load * 100)} %
+          <span className="load" title="Az audioszál időkeretéből a szimulációra jutó rész">
+            Terhelés {Math.round(load * 100)} %
           </span>
         )}
-        <a className="repo-link" href="https://github.com/jamesondh/chimera-vocal-synth" target="_blank" rel="noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub">
+        <a className="repo-link" href="https://github.com/vilok-vii/chimera-vocal-synth" target="_blank" rel="noreferrer" aria-label="Forráskód a GitHubon" title="Forráskód a GitHubon">
           <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
             <path
               fill="currentColor"
@@ -91,10 +91,10 @@ function ViewToggles() {
   return (
     <div className="view-toggles">
       {!bestiary && <Toggle label="3D" checked={view.threeD} onChange={(v) => setView({ threeD: v })} />}
-      <Toggle label="Sound pressure" checked={view.pressure} onChange={(v) => setView({ pressure: v })} />
-      {!bestiary && <Toggle label="Airflow" checked={view.particles} onChange={(v) => setView({ particles: v })} />}
-      <Toggle label={bestiary ? "Labels" : "Measurements"} checked={view.calipers} onChange={(v) => setView({ calipers: v })} />
-      {!bestiary && <Toggle label="Grid" checked={view.grid} onChange={(v) => setView({ grid: v })} />}
+      <Toggle label="Hangnyomás" checked={view.pressure} onChange={(v) => setView({ pressure: v })} />
+      {!bestiary && <Toggle label="Légáram" checked={view.particles} onChange={(v) => setView({ particles: v })} />}
+      <Toggle label={bestiary ? "Címkék" : "Mérések"} checked={view.calipers} onChange={(v) => setView({ calipers: v })} />
+      {!bestiary && <Toggle label="Rács" checked={view.grid} onChange={(v) => setView({ grid: v })} />}
     </div>
   );
 }
@@ -106,13 +106,13 @@ function BodyControl() {
   return (
     <div className="body-control">
       <Segmented<BodyName>
-        label="Body"
+        label="Test"
         value={presetOf(body)}
         onChange={(b) => setBody(PRESETS[b])}
         options={[
-          { value: "male", label: "Male" },
-          { value: "female", label: "Female" },
-          { value: "child", label: "Child" },
+          { value: "male", label: "Férfi" },
+          { value: "female", label: "Nő" },
+          { value: "child", label: "Gyerek" },
         ]}
       />
       <BodyPad />
@@ -127,7 +127,7 @@ function LeftScreen() {
   const bestiary = mode === "bestiary";
   const Face = threeD ? AnatomyView3D : AnatomyView;
   return (
-    <Screen className="left" focus lead={bestiary ? undefined : <BodyControl />} label={bestiary ? "Live creature airway" : "Live vocal tract"} tools={<ViewToggles />}>
+    <Screen className="left" focus lead={bestiary ? undefined : <BodyControl />} label={bestiary ? "Élő állati légút" : "Élő hangcsatorna"} tools={<ViewToggles />}>
       <Suspense fallback={null}>
         {bestiary ? <CreatureView /> : mode === "speak" ? <Face slots={speechSlots} info={speechInfo} overlay={speechWords} /> : mode === "sing" ? <Face info={singInfo} overlay={singWords} /> : mode === "beatbox" ? <Face slots={beatSlots} info={beatInfo} showFormants={false} /> : <Face />}
       </Suspense>
@@ -143,10 +143,10 @@ function PlayActions() {
   const voiced = useStore((s) => s.source.voiced);
   const setSource = useStore((s) => s.setSource);
   return (
-    <ActionBar label="Voice" onSpace={() => void toggleBreath()}>
-      <PrimaryButton label="Breathe" icon="breath" playing={hold} onClick={() => void toggleBreath()} />
+    <ActionBar label="Hang" onSpace={() => void toggleBreath()}>
+      <PrimaryButton label="Lélegezz" icon="breath" playing={hold} onClick={() => void toggleBreath()} />
       <Chip on={!voiced} onClick={() => setSource({ voiced: !voiced })}>
-        Whisper
+        Suttogás
       </Chip>
     </ActionBar>
   );
@@ -157,22 +157,22 @@ function PlayRight() {
   return (
     <div className="right right-play">
       <PlayActions />
-      <Screen className="s-tube" title="Tube" sub="Glottis to lips">
+      <Screen className="s-tube" title="Cső" sub="Hangréstől az ajkakig">
         <TubeView />
       </Screen>
-      <Screen className="s-folds" title="Vocal folds" sub="Slowed 100×">
+      <Screen className="s-folds" title="Hangszalagok" sub="100× lassítva">
         <Stroboscope />
       </Screen>
-      <Screen className="s-spec" title="Spectrum">
+      <Screen className="s-spec" title="Spektrum">
         <SpectrumView />
       </Screen>
-      <Screen className="s-vowels" title="Vowels" sub="F1 / F2">
+      <Screen className="s-vowels" title="Magánhangzók" sub="F1 / F2">
         <VowelMap />
       </Screen>
-      <Screen className="s-voice" title="Voice">
+      <Screen className="s-voice" title="Hang">
         <VoiceControls />
       </Screen>
-      <Screen className="s-keys" title="Keys" sub={`${Math.round(f0)} Hz`} tools={<MidiButton />}>
+      <Screen className="s-keys" title="Billentyűk" sub={`${Math.round(f0)} Hz`} tools={<MidiButton />}>
         <Keys />
       </Screen>
     </div>

@@ -23,9 +23,9 @@ export function skippedLines(text: string): SkippedLine[] {
 
 export function skippedLinesOf(r: SkippedIpa): SkippedLine[] {
   const out: SkippedLine[] = [];
-  if (r.unknown.length) out.push({ what: "Not said", symbols: r.unknown });
-  if (r.noSound.length) out.push({ what: "No sound yet", symbols: r.noSound });
-  if (r.ignoredMarks.length) out.push({ what: "Mark ignored", symbols: r.ignoredMarks });
+  if (r.unknown.length) out.push({ what: "Nem hangzik el", symbols: r.unknown });
+  if (r.noSound.length) out.push({ what: "Még nincs hangja", symbols: r.noSound });
+  if (r.ignoredMarks.length) out.push({ what: "Figyelmen kívül hagyott jel", symbols: r.ignoredMarks });
   return out;
 }
 

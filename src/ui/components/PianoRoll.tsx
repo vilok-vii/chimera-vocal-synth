@@ -121,5 +121,5 @@ export function PianoRoll() {
     const xn = left + (w - left) * NOW_AT;
     seg(ctx, xn, top, xn, h, V.white, 1, { dash: [3, 4], alpha: 0.6 });
   });
-  return <canvas ref={ref} className="instrument-canvas roll-canvas" aria-label="Piano roll: the notes played, their syllables, and the pitch actually sung" />;
+  return <canvas ref={ref} className="instrument-canvas roll-canvas" aria-label="Zongoratekercs: a lejátszott hangok, szótagjaik és a ténylegesen énekelt hangmagasság" />;
 }

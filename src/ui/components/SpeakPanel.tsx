@@ -19,7 +19,7 @@ const EXAMPLES = ["Szia! Hallasz engem?", "Mit sütsz, kis szűcs? Sós húst s�
 // IPA pulmonic consonant chart (rows = manner, columns = place); empty cells are null
 const PLACES = ["Bilabiális", "Labiodentális", "Dentális", "Alveoláris", "Posztalveoláris", "Retroflex", "Palatális", "Veláris", "Uvuláris", "Faringális", "Glottális"];
 /** short headings for the chart's narrow columns (the full names are the cells' titles) */
-const PLACE_SHORT = ["Bilab", "Labdent", "Dent", "Alveol", "Posztalv", "Retrofl", "Palat", "Velar", "Uvul", "Faring", "Glott"];
+const PLACE_SHORT = ["Bilab", "Labdent", "Dent", "Alveol", "Posztal", "Retrofl", "Palat", "Velar", "Uvul", "Faring", "Glott"];
 const MANNER_SHORT: Record<string, string> = { "Laterális réshang": "Lat rés", Közelítőhang: "Közelítő" };
 const CHART: [string, (string | null)[][]][] = [
   ["Zárhang", [["p", "b"], [null, null], [null, null], ["t", "d"], [null, null], ["ʈ", "ɖ"], ["c", "ɟ"], ["k", "g"], ["q", "ɢ"], [null, null], ["ʔ", null]]],

@@ -3,6 +3,7 @@ import { useStore } from "../store.ts";
 import { CREATURES, creatureById } from "../../wasm/engine.ts";
 import type { CreatureDef } from "../../wasm/types.ts";
 import { useLiveCreature } from "../creatureLive.ts";
+import { shownCreature } from "../creatureVisuals.ts";
 import { Keys, MidiButton } from "./Keys.tsx";
 import { ActionBar, PrimaryButton } from "./ActionBar.tsx";
 import { engine } from "../../audio/AudioEngine.ts";
@@ -37,7 +38,7 @@ function Gallery() {
       {CREATURES.map((c) => (
         <button key={c.id} className={`specimen${c.id === creature ? " on" : ""}`} onClick={() => setCreature(c.id)} aria-pressed={c.id === creature}>
           <Thumb def={c} />
-          <span className="specimen-name">{c.name}</span>
+          <span className="specimen-name">{shownCreature(c).name}</span>
           <span className="specimen-latin">{c.latin}</span>
         </button>
       ))}
@@ -64,12 +65,12 @@ function CallActions({ def }: { def: CreatureDef }) {
   };
   const again = sounding ?? (def.calls.find((c) => c.id === last) ?? def.calls[0])?.id;
   return (
-    <ActionBar label="Calls" onSpace={() => again && press(again)}>
+    <ActionBar label="Hívások" onSpace={() => again && press(again)}>
       {def.calls.map((c) => (
         <PrimaryButton key={c.id} className="act-call" label={c.name} playing={sounding === c.id} pressed={last === c.id} title={c.hint} onClick={() => press(c.id)} />
       ))}
-      <Chip on={hold} onClick={() => void toggleBreath()} title="Keep the breath on and shape the sound with the controls">
-        Breathe
+      <Chip on={hold} onClick={() => void toggleBreath()} title="Folyamatos levegő: a hangot a vezérlőkkel formálhatod">
+        Lélegezz
       </Chip>
     </ActionBar>
   );
@@ -81,9 +82,9 @@ function KeysMode({ def }: { def: CreatureDef }) {
   const setKeyCall = useStore((s) => s.setKeyCall);
   return (
     <Menu
-      label="What the keys play"
+      label="Mit játszanak a billentyűk"
       value={keyCall ?? ""}
-      options={[{ value: "", label: "Held voice" }, ...def.calls.map((c) => ({ value: c.id, label: c.name }))]}
+      options={[{ value: "", label: "Kitartott hang" }, ...def.calls.map((c) => ({ value: c.id, label: c.name }))]}
       onChange={(id) => setKeyCall(id || null)}
     />
   );
@@ -114,7 +115,7 @@ function Params({ def }: { def: CreatureDef }) {
     <>
       {/* a sentence, too long for the header: it wraps here instead of being cut off there */}
       {def.role && <p className="cparams-role">{def.role}</p>}
-      <EncoderPages key={def.id} label={`${def.name} controls`} pages={pages} />
+      <EncoderPages key={def.id} label={`${def.name}: vezérlők`} pages={pages} />
     </>
   );
 }
@@ -122,23 +123,23 @@ function Params({ def }: { def: CreatureDef }) {
 /** Bestiary's right column: the calls, the creatures, the waterfall, the controls, the airway, the keys. */
 export function BestiaryRight() {
   const creature = useStore((s) => s.creature);
-  const def = creatureById(creature);
+  const def = shownCreature(creatureById(creature));
   return (
     <div className="right right-bestiary">
       {def && <CallActions def={def} />}
-      <Screen className="s-gallery" title="Creatures">
+      <Screen className="s-gallery" title="Lények">
         <Gallery />
       </Screen>
-      <Screen className="s-wf" title="Spectrogram">
+      <Screen className="s-wf" title="Spektrogram">
         <Spectrogram />
       </Screen>
-      <Screen className="s-cparams" title="Controls">
+      <Screen className="s-cparams" title="Vezérlők">
         {def && <Params def={def} />}
       </Screen>
-      <Screen className="s-airway" title="Airway" sub="Each tube unrolled">
+      <Screen className="s-airway" title="Légút" sub="Minden cső kiterítve">
         <CreatureTubes />
       </Screen>
-      <Screen className="s-keys s-keys-compact" title="Keys" tools={<>{def && <KeysMode def={def} />}<MidiButton /></>}>
+      <Screen className="s-keys s-keys-compact" title="Billentyűk" tools={<>{def && <KeysMode def={def} />}<MidiButton /></>}>
         <Keys />
       </Screen>
     </div>

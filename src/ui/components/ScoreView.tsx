@@ -8,11 +8,11 @@ import { beam, beamPts, blockLineH, label, labelBlock, labelWidth, seg, wrapLabe
 
 /** rows of the score, coloured like the articulators on the face (lips pink, tongue green, soft palate white, glottis amber) */
 const ROWS: { name: string; keys: string[]; color: string }[] = [
-  { name: "Lips", keys: ["lipAp", "lipProt", "lipWidth", "labiodental"], color: V.pink },
-  { name: "Tongue tip", keys: ["ttX", "ttY", "ttCurl", "lateral"], color: V.green },
-  { name: "Tongue body", keys: ["tbX", "tbY", "root"], color: V.green },
-  { name: "Soft palate", keys: ["velum"], color: V.white },
-  { name: "Glottis", keys: ["abduction", "closure"], color: V.amber },
+  { name: "Ajkak", keys: ["lipAp", "lipProt", "lipWidth", "labiodental"], color: V.pink },
+  { name: "Nyelvhegy", keys: ["ttX", "ttY", "ttCurl", "lateral"], color: V.green },
+  { name: "Nyelvtest", keys: ["tbX", "tbY", "root"], color: V.green },
+  { name: "Lágy szájpad", keys: ["velum"], color: V.white },
+  { name: "Hangrés", keys: ["abduction", "closure"], color: V.amber },
 ];
 
 /**
@@ -49,11 +49,11 @@ export function ScoreView() {
     const right = w - 14, top = 18, bottom = h - 26;
     const rowH = (bottom - top) / (ROWS.length + 1);
     ROWS.forEach((r, i) => label(ctx, r.name.toUpperCase(), 14, top + rowH * (i + 0.62), { ...NAME, color: core(r.color) }));
-    label(ctx, "PITCH", 14, top + rowH * (ROWS.length + 0.62), { ...NAME, color: core(V.amber) });
+    label(ctx, "MAGASSÁG", 14, top + rowH * (ROWS.length + 0.62), { ...NAME, color: core(V.amber) });
     for (let i = 1; i <= ROWS.length + 1; i++) seg(ctx, left, top + rowH * i, right, top + rowH * i, V.frame, 1);
     if (!sp) {
       // on black over the rules, wrapped to the score's width
-      const msg = "SPEAK SOMETHING TO SEE ITS GESTURES: WHICH ARTICULATOR MOVES, WHEN, AND HOW THEY OVERLAP.";
+      const msg = "MONDJ VALAMIT, ÉS LÁTOD A GESZTUSAIT: MELYIK HANGKÉPZŐ SZERV MOZOG, MIKOR, ÉS HOGYAN FEDIK ÁT EGYMÁST.";
       const cy = (top + bottom) / 2;
       const bh = wrapLabel(ctx, msg, right - left - 16, { size: 10, ls: 0.12 }).length * blockLineH(10) + 8;
       ctx.fillStyle = "#000";
@@ -66,6 +66,8 @@ export function ScoreView() {
     const X = (t: number) => left + ((t - T0) / (T1 - T0)) * (right - left);
     const now = planNow(sp);
     const f0s: { t: number; f: number }[] = [];
+    // the right edge of the last label drawn in each row
+    const labelEnd: number[] = [];
     for (const g of plan.gestures) {
       if (g.targets.f0 !== undefined) {
         f0s.push({ t: (g.t0 + g.t1) / 2, f: g.targets.f0 });
@@ -84,10 +86,15 @@ export function ScoreView() {
       p.lineTo(xb, yt);
       p.lineTo(x1, yb);
       beam(ctx, p, ROWS[r].color, act > 0.05 ? 1.5 : 1.1, { alpha: act > 0.05 ? 0.6 + 0.4 * act : isVowel ? 0.42 : 0.75, hot: act > 0.5 });
-      const lbl = g.label === "aspiration" || g.label === "voiceless" ? "OPEN" : g.label === "velum" ? "LOWERED" : g.label;
+      const lbl = g.label === "aspiration" || g.label === "voiceless" ? "NYITVA" : g.label === "velum" ? "LENT" : g.label;
       // only inside its own trapezoid (a wider label ran over the sides and its neighbours)
-      if (lbl && labelWidth(ctx, lbl, GESTURE) <= x1 - x0 - 6) {
-        label(ctx, lbl, (xa + xb) / 2, yb - 4, { ...GESTURE, color: core(ROWS[r].color), alpha: isVowel && act < 0.05 ? 0.75 : 1 });
+      // and not over the last label in its row (two gestures of one sound overlap: Hungarian
+      // "engem" has two ŋ closures side by side)
+      const lw = lbl ? labelWidth(ctx, lbl, GESTURE) : 0;
+      const lx = (xa + xb) / 2;
+      if (lbl && lw <= x1 - x0 - 6 && lx - lw / 2 >= (labelEnd[r] ?? -Infinity) + 2) {
+        label(ctx, lbl, lx, yb - 4, { ...GESTURE, color: core(ROWS[r].color), alpha: isVowel && act < 0.05 ? 0.75 : 1 });
+        labelEnd[r] = lx + lw / 2;
       }
     }
     // the pitch contour
@@ -123,5 +130,5 @@ export function ScoreView() {
       label(ctx, `${Math.max(0, now).toFixed(2)} S`, x + 8, top - 4, { size: 9, color: V.white, ls: 0.12, alpha: 0.8 });
     }
   });
-  return <canvas ref={ref} className="score-canvas" aria-label="Gestural score of the current utterance: which articulator moves, when, and how they overlap" role="img" />;
+  return <canvas ref={ref} className="score-canvas" aria-label="Az aktuális megszólalás gesztuskottája: melyik hangképző szerv mozog, mikor, és hogyan fedik át egymást" role="img" />;
 }

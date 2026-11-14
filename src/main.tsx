@@ -15,10 +15,10 @@ async function boot(): Promise<void> {
     const box = document.createElement("div");
     box.className = "boot-error";
     const msg = document.createElement("p");
-    msg.textContent = `The voice engine could not load: ${err instanceof Error ? err.message : String(err)}`;
+    msg.textContent = `A hangmotor nem töltődött be: ${err instanceof Error ? err.message : String(err)}`;
     const retry = document.createElement("button");
     retry.className = "primary";
-    retry.textContent = "Try again";
+    retry.textContent = "Újra";
     retry.onclick = () => void boot();
     box.append(msg, retry);
     root.append(box);

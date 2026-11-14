@@ -90,10 +90,10 @@ export function Keys() {
   };
   return (
     <div className="keys-row">
-      <div className="keys" data-layout="layered" aria-label="Keyboard. Computer keys A to semicolon play notes; Z and X change octave.">
+      <div className="keys" data-layout="layered" aria-label="Billentyűzet. Az A-tól a pontosvesszőig a gépi billentyűk hangokat szólaltatnak meg; a Z és az X oktávot vált.">
         <div className="white-row">
           {whites.map((m) => (
-            <button key={m} className={`key white${held.includes(m) ? " down" : ""}`} onPointerDown={press(m)} aria-label={`Note ${m}`} />
+            <button key={m} className={`key white${held.includes(m) ? " down" : ""}`} onPointerDown={press(m)} aria-label={`Hang ${m}`} />
           ))}
         </div>
         <div className="black-row">
@@ -101,7 +101,7 @@ export function Keys() {
             const b = m + 1;
             const hasBlack = isBlack(b) && i < whites.length - 1;
             return hasBlack ? (
-              <button key={b} className={`key black${held.includes(b) ? " down" : ""}`} style={{ left: `calc(${((i + 1) / whites.length) * 100}% - 1.1%)` }} onPointerDown={press(b)} aria-label={`Note ${b}`} />
+              <button key={b} className={`key black${held.includes(b) ? " down" : ""}`} style={{ left: `calc(${((i + 1) / whites.length) * 100}% - 1.1%)` }} onPointerDown={press(b)} aria-label={`Hang ${b}`} />
             ) : null;
           })}
         </div>
@@ -118,16 +118,16 @@ export function MidiButton() {
   const on = midi.status === "on";
   const status =
     midi.status === "connecting"
-      ? "Connecting…"
+      ? "Csatlakozás…"
       : midi.status === "denied"
-        ? "Blocked by the browser"
+        ? "A böngésző letiltotta"
         : on
           ? midi.inputs.length
             ? midi.inputs.join(", ")
-            : "Plug one in"
-          : "Off";
+            : "Csatlakoztass egyet"
+          : "Ki";
   return (
-    <Chip on={on} onClick={() => setMidi(!on)} className="midi-chip" title={`MIDI keyboard: ${status}. ${on ? "Press to disconnect." : "Press to connect (the browser asks for access)."}`}>
+    <Chip on={on} onClick={() => setMidi(!on)} className="midi-chip" title={`MIDI-billentyűzet: ${status}. ${on ? "Nyomd meg a leválasztáshoz." : "Nyomd meg a csatlakozáshoz (a böngésző engedélyt kér)."}`}>
       MIDI{midi.status === "off" ? "" : `: ${status}`}
     </Chip>
   );

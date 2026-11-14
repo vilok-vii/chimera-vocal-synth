@@ -1,5 +1,8 @@
 # CHIMERA
 
+> This fork speaks and sings **Hungarian**: the web app reads Latin-script text as Hungarian and
+> its interface is in Hungarian. The engine still defaults to English for the CLI and tests.
+
 A physical-modeling voice synthesizer in the browser. Every sound comes from a simulated
 airway (lungs, vocal folds or syrinx, a branched vocal tract, lips, nose), not from samples.
 The engine is Rust, compiled to WebAssembly for an AudioWorklet; the same code runs natively
@@ -32,7 +35,7 @@ for tests and the `chimera` CLI.
 - **Sing**: type words and the **Sing** button sings them to a tune picked by its mood, each line
   fitted to a phrase of it (Tempo and Key on the Voice screen); **Record video** sings it again into a
   9:16 clip to share. The keys sing the same words a syllable at a time, legato or not, onto a
-  pitch roll; consonants land before the beat. Lyrics can be English, Korean (Hangul: one block per
+  pitch roll; consonants land before the beat. Lyrics can be English or Hungarian, Korean (Hangul: one block per
   note, with Korean sound rules) or Russian; each language is a front end
   ([docs/language-front-ends.md](docs/language-front-ends.md)).
 - **Beatbox**: pads and a step sequencer, every drum an articulatory gesture.
