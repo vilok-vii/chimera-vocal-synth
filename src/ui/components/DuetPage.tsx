@@ -83,7 +83,8 @@ export function DuetPage(props: { id: string }) {
       const words = melodies.map((m) => {
         if (!m) return null;
         try {
-          return sungWords(m, m.syllables ?? lyricsToSyllables(m.lyrics), show.spell);
+          // shows are rendered by the CLI, which reads Latin-script lyrics as English
+          return sungWords(m, m.syllables ?? lyricsToSyllables(m.lyrics, "en"), show.spell);
         } catch (e) {
           console.warn("duet: no words for a voice:", e);
           return null;

@@ -10,7 +10,7 @@
 import { create } from "zustand";
 import { engine } from "../audio/AudioEngine.ts";
 import { g2p } from "./speech.ts";
-import { lyricsToSyllables, type Syllable } from "../wasm/engine.ts";
+import { LATIN, lyricsToSyllables, type Syllable } from "../wasm/engine.ts";
 import { planSong, planNoteOn, planNoteOff, planMelisma } from "../wasm/engine.ts";
 import { EXHALE_LABEL } from "../wasm/engine.ts";
 import type { Gesture } from "../wasm/types.ts";
@@ -30,7 +30,7 @@ export interface RollNote {
 /** What the piano roll draws, read every frame (mutated in place: no re-render per note). */
 export const roll: { notes: RollNote[] } = { notes: [] };
 
-export const DEFAULT_LYRICS = "Hello there, I am a voice made of air.";
+export const DEFAULT_LYRICS = "Szia! Egy hang vagyok, levegőből szólok.";
 
 /** sung when the lyrics are empty */
 const AH: Syllable = { text: "ah", onset: [], nucleus: { ipa: "ɑ", stress: 1 }, coda: [], wordEnd: true, phraseEnd: false };
@@ -128,7 +128,8 @@ useSing.subscribe((s, p) => {
 
 /** Load the pronouncing dictionary, then re-read the lyrics with it (the cursor stays). */
 export function ensureDictionary(): void {
-  if (g2p.loaded) return;
+  // Hungarian is read from its spelling: no dictionary to fetch
+  if (g2p.loaded || LATIN !== "en") return;
   g2p
     .load()
     .then(() => {
@@ -330,10 +331,12 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   stopSinging();
   const token = demoToken;
   await ready?.();
-  try {
-    await g2p.load();
-  } catch {
-    // letter-to-sound rules
+  if (LATIN === "en") {
+    try {
+      await g2p.load();
+    } catch {
+      // letter-to-sound rules
+    }
   }
   if (token !== demoToken) return false;
   const st = useSing.getState();

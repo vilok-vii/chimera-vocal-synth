@@ -73,6 +73,11 @@ export function skippedIpa(text: string): SkippedIpa {
  * English text → phonemes: CMUdict once loaded (fetched and gunzipped here, parsed by the
  * engine), letter-to-sound rules until then. One dictionary per page (the engine keeps it).
  */
+/** Who reads Latin-script text: Hungarian (its spelling) or English (the pronouncing dictionary). */
+export type Latin = "hu" | "en";
+/** The app reads Latin-script text as Hungarian (Speak and Sing). */
+export const LATIN: Latin = "hu";
+
 export class EnglishG2P {
   private loading: Promise<void> | null = null;
   private isLoaded = false;
@@ -82,7 +87,7 @@ export class EnglishG2P {
   }
 
   /** Load the gzipped dictionary ("word\tPHONES" lines). */
-  load(url = "/data/cmudict.txt.gz"): Promise<void> {
+  load(url = `${import.meta.env.BASE_URL}data/cmudict.txt.gz`): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
     this.loading = (async () => {
@@ -112,7 +117,7 @@ export class EnglishG2P {
 
   /** Text → phrases of segments. */
   toPhrases(text: string): Phrase[] {
-    return call("g2pPhrases", { text });
+    return call("g2pPhrases", { text, lang: "en" });
   }
 
   /** One word → segments with lexical stress. `reduce`: weak forms of function words (speech). */
@@ -121,9 +126,14 @@ export class EnglishG2P {
   }
 }
 
-/** Lyrics → sung syllables, through the page's dictionary (see EnglishG2P). */
-export function lyricsToSyllables(text: string): Syllable[] {
-  return call("lyricsToSyllables", { text });
+/** Text → phrases to speak, Latin-script words read as `lang` (English through EnglishG2P's dictionary). */
+export function textToPhrases(text: string, lang: Latin = LATIN): Phrase[] {
+  return call("g2pPhrases", { text, lang });
+}
+
+/** Lyrics → sung syllables, Latin-script words read as `lang` (English through EnglishG2P's dictionary). */
+export function lyricsToSyllables(text: string, lang: Latin = LATIN): Syllable[] {
+  return call("lyricsToSyllables", { text, lang });
 }
 
 // ------------------------------------------------------------------ planning

@@ -11,6 +11,7 @@
 
 use crate::anatomy::human::BodyMix;
 use super::english::js_is_space;
+use super::hungarian::Hungarian;
 use super::korean::Korean;
 use super::russian::Russian;
 use super::planner::is_vowel;
@@ -285,5 +286,24 @@ pub fn read_lyrics(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> {
 /// Lyrics text → syllables through the built-in front ends that need no data beyond the English
 /// dictionary: English (`g2p`), Korean and Russian.
 pub fn lyrics_to_syllables(text: &str, g2p: &impl WordSource) -> Vec<Syllable> {
-    read_lyrics(text, &[&English(g2p), &Korean, &Russian])
+    lyrics_to_syllables_in(text, g2p, Latin::English)
+}
+
+/// Which front end reads Latin-script words: routing by script can't tell Hungarian from
+/// English, so the caller says. English is the default.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Latin {
+    #[default]
+    #[serde(rename = "en")]
+    English,
+    #[serde(rename = "hu")]
+    Hungarian,
+}
+
+/// [`lyrics_to_syllables`], with Latin-script words read as `latin`.
+pub fn lyrics_to_syllables_in(text: &str, g2p: &impl WordSource, latin: Latin) -> Vec<Syllable> {
+    match latin {
+        Latin::English => read_lyrics(text, &[&English(g2p), &Korean, &Russian]),
+        Latin::Hungarian => read_lyrics(text, &[&Hungarian, &Korean, &Russian]),
+    }
 }
