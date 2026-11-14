@@ -37,7 +37,7 @@ export function sungWords(m: Melody, syls: Syllable[], spell: Record<string, str
     if (midi > 0) times.push([t, t + beats * beat]);
     t += beats * beat;
   }
-  if (syls.length !== times.length) throw new Error(`${syls.length} syllables for ${times.length} notes`);
+  if (syls.length !== times.length) throw new Error(`${syls.length} szótag ${times.length} hangra`);
   const respell = new Map(Object.entries(spell).map(([k, v]) => [k.toLowerCase(), v]));
   const parent: number[] = [];
   syls.forEach((s, i) => parent.push(s.melisma && i > 0 ? parent[i - 1] : i));

@@ -2,6 +2,9 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
+  // where the site is served: "/" by default (Vercel, dev); a sub-path for GitHub Pages
+  // (CHIMERA_BASE=/portfolio/chimera/ bun run build)
+  base: process.env.CHIMERA_BASE ?? "/",
   plugins: [react()],
   worker: { format: "es" },
   build: { target: "es2022", sourcemap: true },

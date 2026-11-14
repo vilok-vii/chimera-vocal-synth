@@ -220,12 +220,15 @@ describe("Sing mode, live keys", () => {
 
   test("every demo song can be chosen and sings its own words a syllable to a note; the player's words come back with a mood", async () => {
     // #87's tunes menu left out the contributed demo songs ("Ночной ветер", Daisy Bell)
-    const { DEMO_SONGS } = await import("../src/wasm/engine.ts");
+    const { DEMO_SONGS, LATIN } = await import("../src/wasm/engine.ts");
     const { TUNES } = await import("../src/song/tunes.ts");
     const melodies = TUNES.map((t) => JSON.stringify(t.phrases.flat()));
-    for (const d of DEMO_SONGS) expect(melodies).toContain(JSON.stringify(d.notes.map(([m, b]) => [m, b])));
+    // while Latin script is read as Hungarian, a song with English words (Daisy Bell) is left out
+    const shown = DEMO_SONGS.filter((d) => LATIN === "en" || !/[A-Za-z]/.test(d.lyrics) || ["Made of air", "Twinkle, twinkle"].includes(d.name));
+    for (const d of shown) expect(melodies).toContain(JSON.stringify(d.notes.map(([m, b]) => [m, b])));
     const songs = TUNES.filter((t) => t.lyrics !== undefined);
     expect(songs.map((t) => t.name)).toContain("Ночной ветер");
+    if (LATIN === "hu") expect(songs.map((t) => t.name)).toContain("Levegőből");
     voice = new WasmVoice(FS);
     const sing = useSing.getState;
     let sent: { gestures: Gesture[] } | null = null;

@@ -33,7 +33,7 @@ export const roll: { notes: RollNote[] } = { notes: [] };
 export const DEFAULT_LYRICS = "Szia! Egy hang vagyok, levegőből szólok.";
 
 /** sung when the lyrics are empty */
-const AH: Syllable = { text: "ah", onset: [], nucleus: { ipa: "ɑ", stress: 1 }, coda: [], wordEnd: true, phraseEnd: false };
+const AH: Syllable = { text: "a", onset: [], nucleus: { ipa: "ɑ", stress: 1 }, coda: [], wordEnd: true, phraseEnd: false };
 
 interface SingState {
   lyrics: string;

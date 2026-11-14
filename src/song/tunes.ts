@@ -91,7 +91,7 @@ const MOODS: Tune[] = [
 /** songs with Hungarian words, written for this instrument: a syllable to each note */
 const HUNGARIAN: Tune[] = [
   // "Made of air"'s melody, the instrument's own, with Hungarian words of the same sense
-  { ...fromDemo("song:levego", "Levegőből", "Made of air", [9, 10]), lyrics: "Beszívom, kifújom, lég vagyok.\nNyelv, ajak és torok, dalol bárhol." },
+  { ...fromDemo("song:levego", "Levegőből", "Made of air", [19]), lyrics: "Beszívom, kifújom, lég vagyok.\nNyelv, ajak és torok, dalol bárhol." },
 ];
 
 /** every other demo song as written: one phrase, its own words (a song added to the engine's catalog shows up here).

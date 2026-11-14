@@ -237,7 +237,8 @@ for (const s of sung) {
 await initChimera(readFileSync(new URL("../src/wasm/chimera.wasm", import.meta.url)));
 const { EnglishG2P, lyricsToSyllables } = await import("../src/wasm/engine.ts");
 new EnglishG2P().setDictionaryText(gunzipSync(readFileSync(new URL("../public/data/cmudict.txt.gz", import.meta.url))).toString());
-const count = (w: string) => lyricsToSyllables(w).length;
+// a score's lyrics are read as English, as `chimera render notes` reads them
+const count = (w: string) => lyricsToSyllables(w, "en").length;
 
 const tokens: string[] = [];
 // messages grouped by word: "word: what" → measures

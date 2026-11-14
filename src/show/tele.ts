@@ -28,13 +28,13 @@ export class TeleTrack {
   private readonly data: Float32Array;
 
   constructor(buf: ArrayBuffer) {
-    if (buf.byteLength < HEADER_BYTES) throw new Error("telemetry file is too short for its header");
+    if (buf.byteLength < HEADER_BYTES) throw new Error("a telemetriafájl túl rövid a fejlécéhez");
     const magic = new TextDecoder().decode(new Uint8Array(buf, 0, 4));
-    if (magic !== "CHTL") throw new Error("not a CHIMERA telemetry file");
+    if (magic !== "CHTL") throw new Error("nem CHIMERA-telemetriafájl");
     const u = new DataView(buf);
     const at = (i: number) => u.getUint32(4 + 4 * i, true);
     const version = at(0);
-    if (version !== TELE_VERSION) throw new Error(`telemetry file version ${version}; this app reads ${TELE_VERSION}`);
+    if (version !== TELE_VERSION) throw new Error(`a telemetriafájl verziója ${version}; ez az alkalmazás a(z) ${TELE_VERSION}. verziót olvassa`);
     this.sampleRate = at(1);
     this.hop = at(2);
     this.frames = at(3);
@@ -45,9 +45,9 @@ export class TeleTrack {
     this.nScope = at(8);
     this.body = { female: u.getFloat32(40, true), child: u.getFloat32(44, true) };
     const want = SCALARS + this.nArtic + 3 * (this.nPh + this.nOr) + 2 * this.nScope;
-    if (this.len !== want || this.frames < 1 || this.hop < 1 || this.sampleRate < 1) throw new Error("telemetry file header is inconsistent");
+    if (this.len !== want || this.frames < 1 || this.hop < 1 || this.sampleRate < 1) throw new Error("a telemetriafájl fejléce ellentmondásos");
     if (buf.byteLength !== HEADER_BYTES + 4 * this.frames * this.len)
-      throw new Error(`telemetry file is ${buf.byteLength} bytes; its header says ${HEADER_BYTES + 4 * this.frames * this.len}`);
+      throw new Error(`a telemetriafájl ${buf.byteLength} bájt; a fejléce szerint ${HEADER_BYTES + 4 * this.frames * this.len}`);
     this.data = new Float32Array(buf, HEADER_BYTES, this.frames * this.len);
   }
 
