@@ -302,7 +302,9 @@ async function main() {
       for (const p of [...errs, ...warns]) console.log(`  ${p.warn ? "warn " : "ERROR"} ${p.kind.padEnd(11)} ${p.detail}`);
       if (errs.length) await page.screenshot({ path: `${out}/${w}x${h}-${state.replace(/[^a-z0-9]+/gi, "-")}.png`, fullPage: true });
     };
-    const mode = (m: string) => page.getByRole("radio", { name: new RegExp(`^${m}$`, "i") }).click();
+    // the mode radios' names in the page's language
+    const MODE_NAMES: Record<string, string> = { play: "Játék", speak: "Beszéd", sing: "Ének", bestiary: "Bestiárium", beatbox: "Beatbox" };
+    const mode = (m: string) => page.getByRole("radio", { name: new RegExp(`^${MODE_NAMES[m] ?? m}$`, "i") }).click();
     // every encoder page of the screens on the right (each page has its own labels)
     const pages = async (state: string) => {
       const tabs = page.locator(".right .enc-tab");
@@ -333,9 +335,9 @@ async function main() {
     }
     // each tab's main button starts the audio: Play's breathes (then stop breathing)
     await mode("play");
-    await page.getByRole("button", { name: /^Breathe$/ }).click();
+    await page.getByRole("button", { name: /^Lélegezz$/ }).click();
     await page.waitForSelector(".load", { timeout: 15000 });
-    await page.getByRole("button", { name: /^Stop$/ }).click();
+    await page.getByRole("button", { name: /^Állj$/ }).click();
     for (const m of modes) {
       await mode(m);
       await check(`${m} (running)`);
@@ -349,23 +351,23 @@ async function main() {
       if (m === "sing") {
         // a tune singing the lyrics, then a recorded clip offered to save
         await page.locator(".lyrics textarea").fill("a line of words long enough to keep on singing\nand a second line to be sure");
-        await page.getByRole("button", { name: /^Sing$/ }).click();
+        await page.getByRole("button", { name: /^Énekelj$/ }).click();
         await check("sing (running), a tune", 1500);
         // a slow machine may have sung it to the end meanwhile
-        const stop = page.getByRole("button", { name: /^Stop$/ });
+        const stop = page.getByRole("button", { name: /^Állj$/ });
         if (await stop.count()) await stop.click();
         await page.locator(".lyrics textarea").fill("one two");
         const video = page.getByRole("button", { name: /^Video$/ });
         if (await video.count()) {
           await video.click();
           // a whole song, recorded in real time on a CPU-drawn WebGL: slow when the machine is busy
-          await page.getByRole("link", { name: /^Save$/ }).waitFor({ timeout: 90000 });
+          await page.getByRole("link", { name: /^Mentés$/ }).waitFor({ timeout: 90000 });
           await check("sing (running), a clip to save");
         }
       }
       if (m === "speak") {
         // the gestural score with a phrase in it, mid-utterance
-        await page.getByRole("button", { name: /^Speak$/ }).click();
+        await page.getByRole("button", { name: /^Beszélj$/ }).click();
         await check("speak (running), speaking", 900);
       }
       if (m === "bestiary") {

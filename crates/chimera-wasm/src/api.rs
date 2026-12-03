@@ -12,7 +12,7 @@ use chimera::phonetics::beatbox::{self, BeatStep};
 use chimera::phonetics::planner::{self, PhraseInput, PlanOptions};
 use chimera::phonetics::sing::{self, MelismaOptions, NoteOnOptions, SongOptions, SungNote};
 use chimera::phonetics::english::EnglishG2P;
-use chimera::phonetics::{Segment, Syllable, ipa, songs, syllables, vowel_data};
+use chimera::phonetics::{Segment, Syllable, hungarian, ipa, songs, syllables, vowel_data};
 use chimera::voice::human_airway::HumanAirway;
 use serde_json::{Value, json};
 use std::cell::RefCell;
@@ -124,9 +124,13 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             st.g2p.load_dict(&arg::<String>(req, "text")?);
             Ok(json!(true))
         }
-        "g2pPhrases" => to_json(&st.g2p.to_phrases(&arg::<String>(req, "text")?)),
+        // `lang`: who reads Latin-script text ("en", the default, or "hu")
+        "g2pPhrases" => match arg::<Option<syllables::Latin>>(req, "lang")?.unwrap_or_default() {
+            syllables::Latin::English => to_json(&st.g2p.to_phrases(&arg::<String>(req, "text")?)),
+            syllables::Latin::Hungarian => to_json(&hungarian::to_phrases(&arg::<String>(req, "text")?)),
+        },
         "g2pWord" => to_json(&st.g2p.word(&arg::<String>(req, "word")?, arg::<Option<bool>>(req, "reduce")?.unwrap_or(true))),
-        "lyricsToSyllables" => to_json(&syllables::lyrics_to_syllables(&arg::<String>(req, "text")?, &st.g2p)),
+        "lyricsToSyllables" => to_json(&syllables::lyrics_to_syllables_in(&arg::<String>(req, "text")?, &st.g2p, arg::<Option<syllables::Latin>>(req, "lang")?.unwrap_or_default())),
         // ---------------------------------------------------------------- creatures
         "creaturePreview" => {
             let id: String = arg(req, "id")?;

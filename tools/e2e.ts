@@ -28,11 +28,11 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${outDir}/${tag}-0-idle.png` });
   // the app opens on Sing; this run starts in Play
-  await page.getByRole("radio", { name: "Play" }).click();
+  await page.getByRole("radio", { name: "Játék" }).click();
   if (tag === "desktop") await grabTongueFirst(page, tag);
   else {
     // each tab's main button starts the audio: Play's breathes
-    await page.getByRole("button", { name: /^Breathe$/ }).click();
+    await page.getByRole("button", { name: /^Lélegezz$/ }).click();
     await page.waitForTimeout(1800);
   }
   await page.screenshot({ path: `${outDir}/${tag}-1-running.png` });
@@ -67,7 +67,7 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   await page.keyboard.press("z");
   const back = await firstKey.getAttribute("aria-label");
   logs.push(`[${tag}] octave keys: ${lowest} → x → ${raised} → z → ${back}`);
-  const num = (l: string | null) => Number(l?.replace("Note ", ""));
+  const num = (l: string | null) => Number(l?.replace("Hang ", ""));
   if (num(raised) !== num(lowest) + 12 || back !== lowest) errors.push(`[${tag}] Z/X didn't move the on-screen keys: ${lowest} → ${raised} → ${back}`);
   // a key held with the mouse while X redraws it away is still released when the mouse lifts
   await firstKey.scrollIntoViewIfNeeded();
@@ -85,9 +85,9 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   const loadText = await page.locator(".load").textContent().catch(() => null);
   logs.push(`[${tag}] load: ${loadText}`);
   // speak mode
-  await page.getByRole("radio", { name: "Speak" }).click();
+  await page.getByRole("radio", { name: "Beszéd" }).click();
   await page.waitForTimeout(200);
-  await page.getByRole("button", { name: /^Speak$/ }).click();
+  await page.getByRole("button", { name: /^Beszélj$/ }).click();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${outDir}/${tag}-3-speak.png`, fullPage: true });
   const trans = await page.locator(".transcription").textContent();
@@ -107,14 +107,14 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   if (!(Math.max(...speechRms.slice(-3)) < 1e-3)) errors.push(`[${tag}] voice still sounding after the phrase: ${speechRms.slice(-3).join(",")}`);
   // the Examples menu puts a phrase in the box as text (not IPA), then reads Examples again, so
   // the same phrase can be picked a second time
-  const examples = page.getByRole("combobox", { name: "Examples" });
+  const examples = page.getByRole("combobox", { name: "Példák" });
   const sayBox = page.locator(".say textarea");
-  const ipaChip = page.getByRole("button", { name: "Text is IPA" });
-  const SHELLS = "She sells sea shells by the sea shore.";
+  const ipaChip = page.getByRole("button", { name: "IPA-szöveg" });
+  const SHELLS = "Mit sütsz, kis szűcs? Sós húst sütsz, kis szűcs?";
   await ipaChip.click();
   await examples.selectOption({ label: SHELLS });
   const picked = { box: await sayBox.inputValue(), menu: await examples.inputValue(), ipa: await ipaChip.getAttribute("aria-pressed") };
-  await sayBox.fill("Something else.");
+  await sayBox.fill("Valami más.");
   await examples.selectOption({ label: SHELLS });
   const again = await sayBox.inputValue();
   logs.push(`[${tag}] example picked: ${JSON.stringify(picked)}, picked again: "${again}"`);
@@ -125,7 +125,7 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   // IPA mode tells the person which symbols the voice will not say (it used to drop them without a
   // word: upstream issue 52), as they type; plain text and clean IPA get no notice
   const notice = page.locator(".say-skipped");
-  const box_ = page.getByRole("textbox", { name: /to speak/ });
+  const box_ = page.getByRole("textbox", { name: /Kimondandó/ });
   const noticeText = async () => ((await notice.textContent()) ?? "").trim();
   if ((await notice.getAttribute("aria-live")) !== "polite") errors.push(`[${tag}] the skipped-symbols notice is not a polite live region`);
   if (await noticeText()) errors.push(`[${tag}] the skipped-symbols notice shows with IPA mode off: ${await noticeText()}`);
@@ -133,7 +133,7 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   await box_.fill("ɕiɛ˥˩");
   const shown = await noticeText();
   logs.push(`[${tag}] skipped-symbols notice: ${shown}`);
-  if (!/Not said/.test(shown) || !shown.includes("˥") || !shown.includes("˩")) errors.push(`[${tag}] typing IPA with tone letters showed no notice naming them: "${shown}"`);
+  if (!/Nem hangzik el/.test(shown) || !shown.includes("˥") || !shown.includes("˩")) errors.push(`[${tag}] typing IPA with tone letters showed no notice naming them: "${shown}"`);
   await page.screenshot({ path: `${outDir}/${tag}-4-speak-skipped.png`, fullPage: true });
   await box_.fill("ˈhɛloʊ");
   if (await noticeText()) errors.push(`[${tag}] the notice stayed for IPA the voice says: ${await noticeText()}`);
@@ -144,7 +144,7 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   await ipaChip.click(); // and off
   if (await noticeText()) errors.push(`[${tag}] turning IPA mode off left the notice: ${await noticeText()}`);
   // sing mode: a key sings the marked syllable and moves the cursor; legato; a demo song
-  await page.getByRole("radio", { name: "Sing" }).click();
+  await page.getByRole("radio", { name: "Ének" }).click();
   await page.waitForTimeout(600);
   const rms = () =>
     page.evaluate(() => {
@@ -169,25 +169,25 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   if (!(after < 1e-3)) errors.push(`[${tag}] voice still sounding after the sung notes: ${after}`);
   if (sylBefore === sylAfter) errors.push(`[${tag}] the syllable cursor did not move (${sylBefore})`);
   // a menu isn't an instrument: a letter typed in it picks an entry, it doesn't play a note
-  await page.getByRole("combobox", { name: "Tune" }).focus();
+  await page.getByRole("combobox", { name: "Dallam" }).focus();
   await page.keyboard.down("d");
   const menuNotes = await page.locator(".keys .key.down").count();
   await page.keyboard.up("d");
   if (menuNotes) errors.push(`[${tag}] a key typed in the tune menu played a note`);
-  await page.getByRole("combobox", { name: "Tune" }).selectOption({ label: "Dreamy" });
-  await page.getByRole("button", { name: /^Sing$/ }).click();
+  await page.getByRole("combobox", { name: "Dallam" }).selectOption({ label: "Álmodozó" });
+  await page.getByRole("button", { name: /^Énekelj$/ }).click();
   await page.waitForTimeout(2200);
   const demoRms = await rms();
   const demoNow = await page.locator(".syl.now").textContent().catch(() => null);
   await page.screenshot({ path: `${outDir}/${tag}-5-sing.png`, fullPage: tag !== "desktop" });
-  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await page.getByRole("button", { name: /^Állj$/ }).click();
   await page.waitForTimeout(700);
   const demoStopped = await rms();
   logs.push(`[${tag}] sing a tune: rms ${demoRms.toFixed(4)} on "${demoNow}", after stop ${demoStopped.toFixed(4)}`);
   if (!(demoRms > 0.01) || !demoNow) errors.push(`[${tag}] the tune is not singing the lyrics (rms ${demoRms}, syllable ${demoNow})`);
   if (!(demoStopped < 1e-3)) errors.push(`[${tag}] the tune still sounding after stop: ${demoStopped}`);
   // bestiary: every creature, its first call, a key in held-voice mode, and the sustain toggle
-  await page.getByRole("radio", { name: "Bestiary" }).click();
+  await page.getByRole("radio", { name: "Bestiárium" }).click();
   await page.waitForTimeout(300);
   const names = await page.locator(".specimen-name").allTextContents();
   for (const [i, name] of names.entries()) {
@@ -206,7 +206,7 @@ async function run(viewport: { width: number; height: number }, tag: string) {
     logs.push(`[${tag}] creature ${name}: ${JSON.stringify(state)}`);
   }
   // the sounding call's button reads Stop, and stops it (start one if the last has ended)
-  const stop = page.getByRole("button", { name: /^Stop$/ });
+  const stop = page.getByRole("button", { name: /^Állj$/ });
   if (!(await stop.count())) {
     await page.locator(".act-call").first().click();
     await page.waitForTimeout(500);
@@ -231,8 +231,8 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   // beatbox: preset, play, playhead + level from telemetry, a pad, stop
   await page.getByRole("radio", { name: "Beatbox" }).click();
   await page.waitForTimeout(300);
-  await page.getByRole("combobox", { name: "Pattern" }).selectOption("Breakbeat");
-  await page.getByRole("button", { name: /^Play beat$/ }).click();
+  await page.getByRole("combobox", { name: "Minta" }).selectOption("Breakbeat");
+  await page.getByRole("button", { name: /^Ütem indítása$/ }).click();
   const beatSamples: { step: number; rms: number }[] = [];
   for (let i = 0; i < 8; i++) {
     await page.waitForTimeout(250);
@@ -248,20 +248,20 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   logs.push(`[${tag}] beatbox steps ${beatSamples.map((b) => b.step).join(",")} rms ${beatSamples.map((b) => b.rms.toFixed(3)).join(",")}`);
   await page.locator(".pad").first().dispatchEvent("pointerdown");
   await page.waitForTimeout(300);
-  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await page.getByRole("button", { name: /^Állj$/ }).click();
   await page.waitForTimeout(300);
   // Space presses the tab's main button (here: the beat on, then off), unless typing
   await page.locator("body").click({ position: { x: 2, y: 2 } });
   await page.keyboard.press("Space");
   await page.waitForTimeout(700);
-  const spaceOn = await page.getByRole("button", { name: /^Stop$/ }).count();
+  const spaceOn = await page.getByRole("button", { name: /^Állj$/ }).count();
   await page.keyboard.press("Space");
   await page.waitForTimeout(300);
-  const spaceOff = await page.getByRole("button", { name: /^Play beat$/ }).count();
+  const spaceOff = await page.getByRole("button", { name: /^Ütem indítása$/ }).count();
   logs.push(`[${tag}] beatbox space: playing ${spaceOn}, stopped ${spaceOff}`);
   if (spaceOn !== 1 || spaceOff !== 1) errors.push(`[${tag}] Space didn't start and stop the beat (${spaceOn}, ${spaceOff})`);
   // back to the human voice
-  await page.getByRole("radio", { name: "Play" }).click();
+  await page.getByRole("radio", { name: "Játék" }).click();
   await page.waitForTimeout(600);
   const human = await page.evaluate(() => {
     // @ts-expect-error debug handle
@@ -287,10 +287,10 @@ async function run(viewport: { width: number; height: number }, tag: string) {
     };
   });
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.getByRole("radio", { name: "Play" }).click();
-  await page.getByRole("button", { name: /^Breathe$/ }).click();
-  const failed = await page.getByText(/Audio could not start/).waitFor({ timeout: 10000 }).then(() => true, () => false);
-  await page.getByRole("button", { name: /^Breathe$/ }).click();
+  await page.getByRole("radio", { name: "Játék" }).click();
+  await page.getByRole("button", { name: /^Lélegezz$/ }).click();
+  const failed = await page.getByText(/A hang nem indult el/).waitFor({ timeout: 10000 }).then(() => true, () => false);
+  await page.getByRole("button", { name: /^Lélegezz$/ }).click();
   await page.waitForTimeout(1500);
   const running = await page.evaluate(() => {
     // @ts-expect-error debug handle
@@ -308,7 +308,7 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on("pageerror", (e) => errors.push(`[first-key] pageerror: ${e.message}`));
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.getByRole("radio", { name: "Sing" }).click();
+  await page.getByRole("radio", { name: "Ének" }).click();
   await page.keyboard.down("d");
   await page.waitForTimeout(1200);
   const level = await page.evaluate(() => {
@@ -335,8 +335,8 @@ async function run(viewport: { width: number; height: number }, tag: string) {
     };
   });
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.getByRole("radio", { name: "Play" }).click();
-  await page.getByRole("button", { name: /^Breathe$/ }).click();
+  await page.getByRole("radio", { name: "Játék" }).click();
+  await page.getByRole("button", { name: /^Lélegezz$/ }).click();
   await page.waitForTimeout(1500);
   const rate = await page.evaluate(() => {
     // @ts-expect-error debug handle
@@ -354,13 +354,13 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   page.on("console", (m) => m.type() === "error" && errors.push(`[video] ${m.text()}`));
   page.on("pageerror", (e) => errors.push(`[video] pageerror: ${e.message}`));
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.locator(".lyrics textarea").fill("one two three");
-  await page.getByRole("combobox", { name: "Tune" }).selectOption({ label: "Playful" });
-  await page.getByRole("button", { name: /^Record video$/ }).click();
-  await page.getByRole("button", { name: /^Cancel$/ }).waitFor({ timeout: 10000 });
+  await page.locator(".lyrics textarea").fill("egy kettő három");
+  await page.getByRole("combobox", { name: "Dallam" }).selectOption({ label: "Játékos" });
+  await page.getByRole("button", { name: /^Videó felvétele$/ }).click();
+  await page.getByRole("button", { name: /^Mégse$/ }).waitFor({ timeout: 10000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${outDir}/video-recording.png` });
-  const save = page.getByRole("link", { name: /^Save$/ });
+  const save = page.getByRole("link", { name: /^Mentés$/ });
   const saved = await save.waitFor({ timeout: 20000 }).then(() => true, () => false);
   if (!saved) errors.push("[video] Record video never offered a clip to save");
   else {
@@ -372,8 +372,8 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   // the words and the tune come back on reload
   await page.reload({ waitUntil: "networkidle" });
   const words = await page.locator(".lyrics textarea").inputValue();
-  const tune = await page.getByRole("combobox", { name: "Tune" }).inputValue();
-  if (words !== "one two three" || tune !== "playful") errors.push(`[video] the song didn't come back on reload: "${words}" to ${tune}`);
+  const tune = await page.getByRole("combobox", { name: "Dallam" }).inputValue();
+  if (words !== "egy kettő három" || tune !== "playful") errors.push(`[video] the song didn't come back on reload: "${words}" to ${tune}`);
   await page.close();
 }
 
@@ -398,11 +398,11 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   // both taps land before the first has started the audio (a second Playwright click would wait,
   // and then find Cancel)
   await page.evaluate(() => {
-    const b = [...document.querySelectorAll<HTMLButtonElement>(".action-bar button")].find((x) => x.textContent === "Record video")!;
+    const b = [...document.querySelectorAll<HTMLButtonElement>(".action-bar button")].find((x) => x.textContent === "Videó felvétele")!;
     b.click();
     b.click();
   });
-  await page.getByRole("link", { name: /^Save$/ }).waitFor({ timeout: 20000 }).catch(() => errors.push("[video-twice] no clip after two taps"));
+  await page.getByRole("link", { name: /^Mentés$/ }).waitFor({ timeout: 20000 }).catch(() => errors.push("[video-twice] no clip after two taps"));
   const recorders = await page.evaluate(() => (window as unknown as { __recorders: number }).__recorders);
   logs.push(`[video-twice] two taps on Record video: ${recorders} recorder(s)`);
   if (recorders !== 1) errors.push(`[video-twice] two taps on Record video made ${recorders} recorders (want 1)`);
@@ -425,11 +425,11 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   });
   await page.goto(url, { waitUntil: "networkidle" });
   await page.locator(".lyrics textarea").fill("one two three four five six seven eight");
-  await page.getByRole("button", { name: /^Sing$/ }).click();
+  await page.getByRole("button", { name: /^Énekelj$/ }).click();
   await page.waitForTimeout(2500);
   const singing = await page.evaluate(() => (window as unknown as { __chimeraEngine: { level(): number } }).__chimeraEngine.level());
-  await page.getByRole("button", { name: /^Record video$/ }).click();
-  await page.getByRole("button", { name: /^Cancel$/ }).waitFor({ timeout: 10000 });
+  await page.getByRole("button", { name: /^Videó felvétele$/ }).click();
+  await page.getByRole("button", { name: /^Mégse$/ }).waitFor({ timeout: 10000 });
   const atStart = await page.evaluate(() => (window as unknown as { __startLevel: number | null }).__startLevel);
   logs.push(`[video-tail] output rms while singing ${singing.toFixed(4)}, as the clip starts ${atStart?.toFixed(4)}`);
   if (singing < 0.005) errors.push(`[video-tail] the song wasn't sounding when Record video was pressed (rms ${singing})`);
@@ -466,18 +466,18 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   });
   await page.goto(url, { waitUntil: "networkidle" });
   await page.locator(".lyrics textarea").fill("one two three four five six seven eight nine ten");
-  await page.getByRole("button", { name: /^Record video$/ }).click();
-  await page.getByRole("button", { name: /^Cancel$/ }).waitFor({ timeout: 10000 });
+  await page.getByRole("button", { name: /^Videó felvétele$/ }).click();
+  await page.getByRole("button", { name: /^Mégse$/ }).waitFor({ timeout: 10000 });
   await page.waitForTimeout(1500); // the recorder has failed; the song is still singing
   await page.evaluate(() => ((window as unknown as { __texts: string[] }).__texts = []));
   await page.waitForTimeout(500);
   const mid = await page.evaluate(() => {
     const w = window as unknown as { __tracks: MediaStreamTrack[]; __texts: string[] };
-    return { live: w.__tracks.filter((t) => t.readyState === "live").length, readouts: w.__texts.some((t) => /^RING O/.test(t)) };
+    return { live: w.__tracks.filter((t) => t.readyState === "live").length, readouts: w.__texts.some((t) => /^zengés [bk]/i.test(t)) };
   });
-  await page.getByRole("button", { name: /^Record video$/ }).waitFor({ timeout: 30000 });
+  await page.getByRole("button", { name: /^Videó felvétele$/ }).waitFor({ timeout: 30000 });
   await page.waitForTimeout(500);
-  const save = await page.getByRole("link", { name: /^Save$/ }).count();
+  const save = await page.getByRole("link", { name: /^Mentés$/ }).count();
   const unhandled = await page.evaluate(() => (window as unknown as { __unhandled: number }).__unhandled);
   logs.push(`[video-breaks] recorder failed mid-song: capture tracks live ${mid.live}, readouts back ${mid.readouts}; after the song Save ${save}, unhandled rejections ${unhandled}`);
   if (mid.live) errors.push(`[video-breaks] the capture kept running after the recorder failed (${mid.live} live track(s))`);
@@ -504,8 +504,8 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   });
   await page.goto(url, { waitUntil: "networkidle" });
   await page.locator(".lyrics textarea").fill("one two three four five six seven eight nine ten");
-  await page.getByRole("button", { name: /^Record video$/ }).click();
-  await page.getByRole("button", { name: /^Cancel$/ }).waitFor({ timeout: 10000 });
+  await page.getByRole("button", { name: /^Videó felvétele$/ }).click();
+  await page.getByRole("button", { name: /^Mégse$/ }).waitFor({ timeout: 10000 });
   await page.waitForTimeout(500);
   await page.getByRole("checkbox", { name: "3D" }).check();
   await page.waitForTimeout(1000);
@@ -516,7 +516,7 @@ async function run(viewport: { width: number; height: number }, tag: string) {
   logs.push(`[video-3d] after switching to 3D mid-clip: ${draws.length} frames, ${detached} from a canvas no longer on the page`);
   if (!draws.length) errors.push("[video-3d] the clip drew no frames after switching to 3D");
   if (detached) errors.push(`[video-3d] the clip kept copying the replaced 2D canvas (${detached} of ${draws.length} frames)`);
-  await page.getByRole("button", { name: /^Cancel$/ }).click();
+  await page.getByRole("button", { name: /^Mégse$/ }).click();
   await page.close();
 }
 
@@ -538,12 +538,12 @@ async function run(viewport: { width: number; height: number }, tag: string) {
     };
   });
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /^Record video$/ }).click();
+  await page.getByRole("button", { name: /^Videó felvétele$/ }).click();
   await page.waitForTimeout(2500);
   await page.evaluate(() => ((window as unknown as { __texts: string[] }).__texts = []));
   await page.waitForTimeout(500);
-  const readouts = await page.evaluate(() => (window as unknown as { __texts: string[] }).__texts.some((t) => /^RING O/.test(t)));
-  const sing = await page.getByRole("button", { name: /^(Sing|Stop)$/ }).count();
+  const readouts = await page.evaluate(() => (window as unknown as { __texts: string[] }).__texts.some((t) => /^zengés [bk]/i.test(t)));
+  const sing = await page.getByRole("button", { name: /^(Énekelj|Állj)$/ }).count();
   logs.push(`[video-fails] after a recorder that won't start: readouts ${readouts}, Sing button ${sing}`);
   if (!readouts) errors.push("[video-fails] the face kept hiding its readouts after a recording failed to start");
   if (!sing) errors.push("[video-fails] the Sing button didn't come back after a recording failed to start");

@@ -12,11 +12,36 @@ import type { InfoFn, SlotsFn } from "./AnatomyView.tsx";
 import { V } from "../colors.ts";
 
 const AIR: Record<Airstream, string> = {
-  pulmonic: "Breath out",
-  ejective: "Larynx piston",
-  click: "Tongue suction",
-  ingressive: "Breath in",
-  voiced: "Voice",
+  pulmonic: "Kilégzés",
+  ejective: "Gégedugattyú",
+  click: "Nyelvszívás",
+  ingressive: "Belégzés",
+  voiced: "Hang",
+};
+
+/** the engine's beat sounds (keyed by their notation symbol), as shown; the engine's English is the fallback */
+const SOUND_HU: Record<string, { name: string; hint: string }> = {
+  "B": { name: "Lábdob", hint: "Az ajkak felpattannak az emelkedő gége által sűrített levegőn" },
+  "t": { name: "Lábcin", hint: "Nyelvhegy-elengedés rövid sziszegésbe" },
+  "tss": { name: "Nyitott cin", hint: "A lábcin csengve hagyva, hosszú sziszegésként" },
+  "Pf": { name: "Pergődob", hint: "Az ajkak felpattannak, majd az alsó ajak a fogaknak sziszeg" },
+  "K": { name: "Peremütés", hint: "A nyelvhát felpattan a gége által sűrített levegőn" },
+  "^K": { name: "Szívópergő", hint: "Éles belégzés a nyelvhát mellett" },
+  "!": { name: "Csettintés", hint: "A nyelv zsebet zár le, kiüregeli, és pattan" },
+  "P!": { name: "Ajakpukkanás", hint: "Zárt ajkak, leeső állkapocs, kipattanó ajkak" },
+  "kch": { name: "Crash", hint: "Nyelvhát-elengedés hosszú, kerek sziszegésbe" },
+  "m": { name: "Dúdolás", hint: "Az orron át dúdolt basszushang" },
+};
+const soundName = (s: { id: string; name: string }) => SOUND_HU[s.id]?.name ?? s.name;
+const soundHint = (s: { id: string; hint: string }) => SOUND_HU[s.id]?.hint ?? s.hint;
+
+/** the engine's pattern names, as shown (the option values stay the engine's names) */
+const PRESET_HU: Record<string, string> = {
+  "Four on the floor": "Egyenes lábdob",
+  "Rimshot shuffle": "Peremütéses shuffle",
+  "Inward snare": "Belégzős pergő",
+  "Clicks and pops": "Csettintések",
+  "Hum bass": "Dúdolt basszus",
 };
 
 const NOTE = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
@@ -40,10 +65,10 @@ export function useBeatStep(): number {
 
 /** Beatbox's readouts under the chin: the articulators a mouth drum uses */
 export const beatSlots: SlotsFn = (_m, a, f) => [
-  { label: "Jaw", value: a.jaw.toFixed(1), unit: "cm", color: V.red },
-  { label: "Lips", value: a.lipAp < 0.05 ? "Sealed" : a.lipWidth < 0.55 ? "Round" : "Open", color: V.pink },
-  { label: "Larynx", value: `${a.larynx >= 0 ? "+" : ""}${a.larynx.toFixed(1)}`, unit: "cm", color: V.green },
-  { label: "Soft palate", value: f.velumPort > 0.02 ? "Open" : "Shut", color: V.white },
+  { label: "Állkapocs", value: a.jaw.toFixed(1), unit: "cm", color: V.red },
+  { label: "Ajkak", value: a.lipAp < 0.05 ? "Zárva" : a.lipWidth < 0.55 ? "Kerek" : "Nyitva", color: V.pink },
+  { label: "Gége", value: `${a.larynx >= 0 ? "+" : ""}${a.larynx.toFixed(1)}`, unit: "cm", color: V.green },
+  { label: "Lágy szájpad", value: f.velumPort > 0.02 ? "Nyitva" : "Zárva", color: V.white },
 ];
 /** the big symbol owns the top right, so nothing else is written there */
 export const beatInfo: InfoFn = () => [];
@@ -88,11 +113,11 @@ function Pads() {
               hit(s.id);
             }
           }}
-          title={s.hint}
-          aria-label={`${s.name}: ${s.hint}. Key ${(i + 1) % 10}`}
+          title={soundHint(s)}
+          aria-label={`${soundName(s)}: ${soundHint(s)}. Billentyű: ${(i + 1) % 10}`}
         >
           <span className="pad-sym">{s.id}</span>
-          <span className="pad-name">{s.name}</span>
+          <span className="pad-name">{soundName(s)}</span>
           <span className="pad-air">{AIR[s.airstream]}</span>
           <span className="pad-key" aria-hidden="true">
             {(i + 1) % 10}
@@ -108,11 +133,11 @@ function Sequencer() {
   const toggle = useStore((s) => s.toggleBeatStep);
   const now = useBeatStep();
   return (
-    <div className="seq-grid" style={{ "--steps": beat.steps.length } as React.CSSProperties} role="grid" aria-label="Beat pattern: one sound per step">
+    <div className="seq-grid" style={{ "--steps": beat.steps.length } as React.CSSProperties} role="grid" aria-label="Ütemminta: lépésenként egy hang">
       {BEAT_SOUNDS.map((s) => (
         <div className="seq-row" role="row" key={s.id}>
           <span className="seq-label" role="rowheader">
-            <b>{s.id}</b> {s.name}
+            <b>{s.id}</b> {soundName(s)}
           </span>
           {beat.steps.map((st, i) => {
             const on = st?.id === s.id;
@@ -123,7 +148,7 @@ function Sequencer() {
                 className={`cell${on ? " on" : ""}${i === now ? " now" : ""}${i % 4 === 0 ? " downbeat" : ""}`}
                 onClick={() => toggle(i, s.id)}
                 aria-pressed={on}
-                aria-label={`${s.name}, step ${i + 1}`}
+                aria-label={`${soundName(s)}, ${i + 1}. lépés`}
               >
                 {on && s.id === "m" && st?.note !== undefined ? <span className="cell-note">{noteName(st.note)}</span> : null}
               </button>
@@ -145,17 +170,17 @@ function BeatActions() {
   const setMic = useStore((s) => s.setMic);
   const press = () => setPlaying(!playing);
   return (
-    <ActionBar label="Beat" onSpace={press}>
-      <PrimaryButton label="Play beat" playing={playing} onClick={press} />
+    <ActionBar label="Ütem" onSpace={press}>
+      <PrimaryButton label="Ütem indítása" playing={playing} onClick={press} />
       <Menu
-        label="Pattern"
+        label="Minta"
         value={preset ?? ""}
-        options={[...(preset ? [] : [{ value: "", label: "Your beat", disabled: true }]), ...BEAT_PRESETS.map((p) => ({ value: p.name, label: p.name }))]}
+        options={[...(preset ? [] : [{ value: "", label: "Saját ütem", disabled: true }]), ...BEAT_PRESETS.map((p) => ({ value: p.name, label: PRESET_HU[p.name] ?? p.name }))]}
         onChange={(name) => loadPreset(name)}
       />
       {/* an effect on the sound, not the microphone: "Close mic" read as "shut the mic" */}
-      <Chip on={mic} onClick={() => setMic(!mic)} title="Close-mic effect: the bass, presence and squash of a mic held to the lips">
-        Mic FX
+      <Chip on={mic} onClick={() => setMic(!mic)} title="Közelmikrofon-effekt: a szájhoz tartott mikrofon basszusa, jelenléte és tömörítése">
+        Mikrofon FX
       </Chip>
     </ActionBar>
   );
@@ -174,13 +199,13 @@ function Transport() {
     <div className="transport">
       <div className="transport-encoders">
         <EncoderPages
-          label="Transport"
+          label="Lejátszás"
           columns={2}
           pages={[
             {
-              name: "Tempo",
+              name: "Tempó",
               encoders: [
-                { label: "Tempo", value: beat.bpm, min: 60, max: 180, onChange: (v) => setTempo({ bpm: Math.round(v) }), format: (v) => ({ value: String(Math.round(v)), unit: "bpm" }) },
+                { label: "Tempó", value: beat.bpm, min: 60, max: 180, onChange: (v) => setTempo({ bpm: Math.round(v) }), format: (v) => ({ value: String(Math.round(v)), unit: "bpm" }) },
                 { label: "Swing", value: beat.swing, min: 0, max: 0.6, onChange: (v) => setTempo({ swing: v }), format: (v) => ({ value: String(Math.round(v * 100)), unit: "%" }) },
               ],
             },
@@ -188,10 +213,10 @@ function Transport() {
         />
       </div>
       <label className="sbn">
-        <span className="dim">Beat as text</span>
+        <span className="dim">Ütem szövegként</span>
         <input
           value={text}
-          title="B kick, t hat, Pf snare, K rimshot, ^K inward, ! click, m hum (m:43 sets its note), . rest"
+          title="B lábdob, t lábcin, Pf pergődob, K peremütés, ^K belégzős pergő, ! csettintés, m dúdolás (m:43 a hangját adja meg), . szünet"
           placeholder="B . t . | Pf . t ."
           spellCheck={false}
           onFocus={() => (editing.current = true)}
@@ -215,20 +240,20 @@ export function BeatboxRight() {
   return (
     <div className="right right-beatbox">
       <BeatActions />
-      <Screen className="s-seq" title="Step sequencer">
+      <Screen className="s-seq" title="Lépésszekvenszer">
         <Sequencer />
       </Screen>
-      <Screen className="s-wf" title="Spectrogram">
+      <Screen className="s-wf" title="Spektrogram">
         <Spectrogram />
       </Screen>
-      <Screen className="s-pads" title="Pads">
+      <Screen className="s-pads" title="Padek">
         <Pads />
       </Screen>
-      <Screen className="s-transport" title="Tempo">
+      <Screen className="s-transport" title="Tempó">
         <Transport />
       </Screen>
       {/* the keys hum a bass note under the beat */}
-      <Screen className="s-keys s-keys-compact" title="Bass" tools={<MidiButton />}>
+      <Screen className="s-keys s-keys-compact" title="Basszus" tools={<MidiButton />}>
         <Keys />
       </Screen>
     </div>
@@ -246,10 +271,10 @@ export function BeatOverlay() {
   return (
     <div className="beat-overlay" data-layout="overlay" aria-hidden="true" key={now}>
       <span className="beat-sym">{cell.id}</span>
-      <span className="beat-name">{s?.name}</span>
+      <span className="beat-name">{s && soundName(s)}</span>
       {s && <span className="beat-air">{AIR[s.airstream]}</span>}
       <span className="beat-step">
-        Step {String(now + 1).padStart(2, "0")} / {steps.length}
+        Lépés {String(now + 1).padStart(2, "0")} / {steps.length}
       </span>
     </div>
   );

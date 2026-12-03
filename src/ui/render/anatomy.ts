@@ -35,12 +35,12 @@ export function faceHandles(model: VoiceModel, f: HumanFrame, a: HumanArtic): Ha
   const J = jawFn(model, a);
   const lips = { x: (f.upperLip[6].x + f.lowerLip[6].x) / 2 + 0.15, y: (f.upperLip[6].y + f.lowerLip[6].y) / 2 };
   return [
-    { id: "tongue", pos: f.tongueCenter, label: "Tongue body" },
-    { id: "tip", pos: f.tip, label: "Tongue tip" },
-    { id: "jaw", pos: J(7.5, 4.9), label: "Jaw" },
-    { id: "lips", pos: lips, label: "Lips" },
-    { id: "velum", pos: f.velum[Math.floor(f.velum.length / 2)], label: "Soft palate" },
-    { id: "larynx", pos: { x: f.glottis.x + 1.2 * t.scale, y: f.glottis.y }, label: "Larynx" },
+    { id: "tongue", pos: f.tongueCenter, label: "Nyelvtest" },
+    { id: "tip", pos: f.tip, label: "Nyelvhegy" },
+    { id: "jaw", pos: J(7.5, 4.9), label: "Áll" },
+    { id: "lips", pos: lips, label: "Ajkak" },
+    { id: "velum", pos: f.velum[Math.floor(f.velum.length / 2)], label: "Lágy szájpad" },
+    { id: "larynx", pos: { x: f.glottis.x + 1.2 * t.scale, y: f.glottis.y }, label: "Gége" },
   ];
 }
 
@@ -459,7 +459,7 @@ export class AnatomyRenderer {
     const lipsX = Math.max(this.P(end.inner)[0], this.P(end.outer)[0]);
     const atLips = lipsX - Math.max(x0, x1) < 1.5 * this.pxPerCm;
     const lx = atLips ? Math.min(x0, x1) - 10 : Math.max(x0, x1) + 10, ly = Math.min(y0, y1) - 4;
-    label(ctx, ma <= 0.0005 ? "CLOSED" : `${ma.toFixed(2)} CM²`, lx, ly, { size: 11, color: V.white, ls: 0.12, align: atLips ? "right" : "left" });
+    label(ctx, ma <= 0.0005 ? "ZÁRT" : `${ma.toFixed(2)} CM²`, lx, ly, { size: 11, color: V.white, ls: 0.12, align: atLips ? "right" : "left" });
   }
 
   private drawHandles(ctx: CanvasRenderingContext2D, model: VoiceModel, f: HumanFrame, a: HumanArtic, hover: HandleId | null, drag: HandleId | null): void {

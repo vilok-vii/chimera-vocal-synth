@@ -94,9 +94,9 @@ export function VowelMap() {
       onPointerMove={(e) => dragging.current && apply(e)}
       onPointerUp={() => (dragging.current = false)}
       onPointerCancel={() => (dragging.current = false)}
-      aria-label="Vowel map. Drag to morph between vowels."
+      aria-label="Magánhangzó-térkép. Húzással a magánhangzók között válthatsz."
       role="slider"
-      aria-valuetext="vowel position"
+      aria-valuetext="magánhangzó-helyzet"
     />
   );
 }

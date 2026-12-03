@@ -4,6 +4,7 @@ import { useStore } from "../store.ts";
 import { creatureById } from "../../wasm/engine.ts";
 import type { CreatureDef } from "../../wasm/types.ts";
 import { liveTelemetry, previewTelemetry } from "../creatureLive.ts";
+import { shownCreature } from "../creatureVisuals.ts";
 import { TEXT, V, SLOTS, heat, pressureLevel } from "../colors.ts";
 import { beamPts, dot, hfont, label, labelWidth, ring, seg, wrapLabel, type Pt } from "../render/vector.ts";
 
@@ -92,7 +93,7 @@ export function CreatureView() {
   const glyph = useRef<{ peak: Record<string, number>; phase: Record<string, number> }>({ peak: {}, phase: {} });
   const ref = usePhosphor(({ ctx, w, h, dt }) => {
     const st = useStore.getState();
-    const def = creatureById(st.creature);
+    const def = shownCreature(creatureById(st.creature));
     if (!def) return;
     const vis = def.visual;
     const geo = geometry(def);
@@ -194,7 +195,7 @@ export function CreatureView() {
     label(ctx, fit(ctx, def.name.toUpperCase(), w - 32, compact ? 18 : 24, 0.18), 16, compact ? 30 : 34, { size: compact ? 18 : 24, color: TEXT.primary, ls: 0.18 });
     label(ctx, fit(ctx, def.latin.toUpperCase(), w - 34, 10, 0.16), 18, compact ? 48 : 54, { size: 10, color: TEXT.secondary, ls: 0.16 });
     blurb.forEach((line, i) => label(ctx, line, 18, blurbY + i * 15, blurbO));
-    const state = live ? (live.call ? (def.calls.find((c) => c.id === live.call)?.name ?? live.call) : live.gate > 0.05 ? "Sustaining" : "At rest") : "Not started";
+    const state = live ? (live.call ? (def.calls.find((c) => c.id === live.call)?.name ?? live.call) : live.gate > 0.05 ? "Kitartva" : "Nyugalomban") : "Nincs elindítva";
     const pitchText = pp ? (() => { const f = fmtParam(pitch, pp); return `${f.value} ${f.unit}`.trim().toUpperCase(); })() : "";
     if (compact) {
       label(ctx, `${state.toUpperCase()}${pitchText ? "   " + pitchText : ""}`, 18, 70, { size: 11, color: V.amber, ls: 0.14 });
@@ -233,5 +234,5 @@ export function CreatureView() {
       else if (f.unit) label(ctx, f.unit.toUpperCase(), cx, cy + 32 + big, { size: 10, color, ls: 0.14, alpha: 0.7 });
     });
   });
-  return <canvas ref={ref} className="creature-canvas" aria-label="Creature airway: its outline, its airways lit by sound pressure, and its sound sources" role="img" />;
+  return <canvas ref={ref} className="creature-canvas" aria-label="A lény légútja: a körvonala, a hangnyomással megvilágított légutak és a hangforrásai" role="img" />;
 }

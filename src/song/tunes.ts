@@ -6,7 +6,7 @@
  * After the moods come the engine's other demo songs (contributed ones among them), by name and
  * with their own words.
  */
-import { DEMO_SONGS } from "../wasm/engine.ts";
+import { DEMO_SONGS, LATIN } from "../wasm/engine.ts";
 
 export interface Tune {
   id: string;
@@ -32,11 +32,11 @@ function fromDemo(id: string, name: string, demo: string, sizes: number[]): Tune
 
 const MOODS: Tune[] = [
   // "Made of air", the instrument's own: minor, unhurried
-  fromDemo("dreamy", "Dreamy", "Made of air", [9, 10]),
+  fromDemo("dreamy", "Álmodozó", "Made of air", [9, 10]),
   {
     // major, bright, climbing
     id: "joyful",
-    name: "Joyful",
+    name: "Vidám",
     bpm: 104,
     octave: { male: -1, female: 0, child: 0 },
     phrases: [
@@ -49,7 +49,7 @@ const MOODS: Tune[] = [
   {
     // minor, slow, falling back home
     id: "somber",
-    name: "Somber",
+    name: "Komor",
     bpm: 76,
     octave: { male: -1, female: 0, child: 0 },
     phrases: [
@@ -62,7 +62,7 @@ const MOODS: Tune[] = [
   {
     // quick, short notes, room for many words
     id: "playful",
-    name: "Playful",
+    name: "Játékos",
     bpm: 120,
     octave: { male: -1, female: 0, child: 0 },
     phrases: [
@@ -75,7 +75,7 @@ const MOODS: Tune[] = [
   {
     // a slow waltz, long notes
     id: "gentle",
-    name: "Gentle",
+    name: "Szelíd",
     bpm: 96,
     octave: { male: -1, female: 0, child: 0 },
     phrases: [
@@ -85,11 +85,18 @@ const MOODS: Tune[] = [
       [[65, 2], [69, 1], [67, 2], [64, 1], [62, 2], [64, 1], [65, 3]],
     ],
   },
-  fromDemo("twinkle", "Twinkle, twinkle", "Twinkle, twinkle", [7, 7]),
+  fromDemo("twinkle", "Kis csillag", "Twinkle, twinkle", [7, 7]),
 ];
 
-/** every other demo song as written: one phrase, its own words (a song added to the engine's catalog shows up here) */
-const SONGS: Tune[] = DEMO_SONGS.filter((d) => !borrowed.has(d.name)).map((d) => ({
+/** songs with Hungarian words, written for this instrument: a syllable to each note */
+const HUNGARIAN: Tune[] = [
+  // "Made of air"'s melody, the instrument's own, with Hungarian words of the same sense
+  { ...fromDemo("song:levego", "Levegőből", "Made of air", [19]), lyrics: "Beszívom, kifújom, lég vagyok.\nNyelv, ajak és torok, dalol bárhol." },
+];
+
+/** every other demo song as written: one phrase, its own words (a song added to the engine's catalog shows up here).
+ *  While Latin script is read as Hungarian, a song with English words is left out: it would be misread. */
+const SONGS: Tune[] = DEMO_SONGS.filter((d) => !borrowed.has(d.name) && (LATIN === "en" || !/[A-Za-z]/.test(d.lyrics))).map((d) => ({
   id: `song:${d.name}`,
   name: d.name,
   bpm: d.bpm,
@@ -98,4 +105,4 @@ const SONGS: Tune[] = DEMO_SONGS.filter((d) => !borrowed.has(d.name)).map((d) =>
   lyrics: d.lyrics,
 }));
 
-export const TUNES: readonly Tune[] = [...MOODS, ...SONGS];
+export const TUNES: readonly Tune[] = [...MOODS, ...(LATIN === "hu" ? HUNGARIAN : []), ...SONGS];

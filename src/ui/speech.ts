@@ -1,6 +1,6 @@
 /** Main-thread speech planning: text/IPA → phrases → gestural plan → worklet. */
 import type { BodyMix } from "../wasm/types.ts";
-import { EnglishG2P, type Phrase } from "../wasm/engine.ts";
+import { EnglishG2P, LATIN, textToPhrases, type Phrase } from "../wasm/engine.ts";
 import { tokenizeIpa } from "../wasm/engine.ts";
 import { planPhrases, type Plan, type Segment } from "../wasm/engine.ts";
 import { engine } from "../audio/AudioEngine.ts";
@@ -61,12 +61,15 @@ export async function speakText(text: string, o: { ipa: boolean; body: BodyMix; 
   let phrases: Phrase[];
   if (o.ipa) phrases = ipaToPhrases(text);
   else {
-    try {
-      await g2p.load();
-    } catch {
-      // dictionary unavailable: the letter-to-sound rules still work
+    // English needs its dictionary; Hungarian is read from its spelling
+    if (LATIN === "en") {
+      try {
+        await g2p.load();
+      } catch {
+        // dictionary unavailable: the letter-to-sound rules still work
+      }
     }
-    phrases = g2p.toPhrases(text);
+    phrases = textToPhrases(text);
   }
   if (!phrases.length) return null;
   return speakPhrases(phrases, o);

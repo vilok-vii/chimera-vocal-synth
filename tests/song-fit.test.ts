@@ -6,7 +6,9 @@ import { describe, expect, test } from "bun:test";
 import { initEngine } from "./harness.ts";
 
 await initEngine();
-const { lyricsToSyllables } = await import("../src/wasm/engine.ts");
+const { lyricsToSyllables: read } = await import("../src/wasm/engine.ts");
+// the fitting is language-blind; these lines are English, read through the dictionary's fallback
+const lyricsToSyllables = (text: string) => read(text, "en");
 const { TUNES } = await import("../src/song/tunes.ts");
 const { fitLine, fitSong, lines, phraseSize, la } = await import("../src/song/fit.ts");
 type SungNote = import("../src/wasm/types.ts").SungNote;

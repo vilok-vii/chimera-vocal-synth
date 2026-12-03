@@ -13,7 +13,10 @@ export const PRESETS: Record<BodyName, BodyMix> = {
   child: { female: 0, child: 1 },
 };
 
-export const PRESET_LABEL: Record<BodyName, string> = { male: "Adult male", female: "Adult female", child: "Child" };
+export const PRESET_LABEL: Record<BodyName, string> = { male: "Felnőtt férfi", female: "Felnőtt nő", child: "Gyerek" };
+
+/** a body's share in a blend's label */
+const SHARE_LABEL: Record<BodyName, string> = { male: "Férfi", female: "Nő", child: "Gyerek" };
 
 const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
 
@@ -53,12 +56,12 @@ export function blendLog(b: BodyMix, of: Record<BodyName, number>): number {
 /** Default pitch: the presets' (as the engine's `default_f0`), blended geometrically in between. */
 export const defaultF0 = (b: BodyMix) => blendLog(b, { male: 110, female: 205, child: 260 });
 
-/** "Adult female", or the blend's shares: "Male 40 · Female 30 · Child 30 %". */
+/** "Felnőtt nő", or the blend's shares: "Férfi 40 · Nő 30 · Gyerek 30 %". */
 export function bodyLabel(b: BodyMix): string {
   const p = presetOf(b);
   if (p) return PRESET_LABEL[p];
   const parts = bodyWeights(b)
     .filter(([, w]) => w > 0.005)
-    .map(([n, w]) => `${n[0].toUpperCase()}${n.slice(1)} ${Math.round(w * 100)}`);
+    .map(([n, w]) => `${SHARE_LABEL[n]} ${Math.round(w * 100)}`);
   return `${parts.join(" · ")} %`;
 }
